@@ -277,7 +277,7 @@
           <label for="orden">Número de orden</label>
           <input id="orden" inputmode="numeric" autocomplete="off" maxlength="10">
           <label for="codigo">Código</label>
-          <input id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="8 letras y números">
+          <input id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="8 letras y números">
           <p class="error" id="error" role="alert" hidden></p>
           <button id="consultar">Ver mi reparación</button>
         </form>
@@ -540,7 +540,10 @@
     try {
       const resultado = await pedirOrden(Number(orden), codigo);
       if (resultado.orden) {
-        history.replaceState(null, "", `#orden=${orden}&codigo=${encodeURIComponent(codigo)}`);
+        // Solo el código de una orden (8) queda en la dirección: la clave maestra es más larga y no se tiene que compartir.
+        const esDeLaOrden = codigo.replace(/[^0-9a-z]/gi, "").length <= 8;
+        history.replaceState(null, "", esDeLaOrden ? `#orden=${orden}&codigo=${encodeURIComponent(codigo)}` : location.pathname);
+        if (!esDeLaOrden) $("codigo").value = "";
         mostrarOrden(resultado.orden);
       } else {
         mostrarConsulta();
